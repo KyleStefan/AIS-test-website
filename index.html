@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K[ai]ros — AI Automation & Consulting</title>
+<meta name="description" content="K[ai]ros designs and builds custom AI automations and agents so the busywork runs itself and your team gets its hours back.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;450;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink:   '#0B0E14',
+          ink2:  '#10141C',
+          card:  '#141A24',
+          ivory: '#ECEAE1',
+          muted: '#878D9C',
+          gold:  '#E9B44C',
+          coral: '#E8734A',
+        },
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          body:    ['Inter', 'sans-serif'],
+          mono:    ['"Space Grotesk"', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root{
+    --ink:#0B0E14; --ink2:#10141C; --card:#141A24;
+    --ivory:#ECEAE1; --muted:#878D9C;
+    --gold:#E9B44C; --coral:#E8734A;
+    --line:rgba(236,234,225,.09);
+    --line-strong:rgba(236,234,225,.16);
+  }
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink); color:var(--ivory);
+    font-family:'Inter',sans-serif; font-weight:400;
+    -webkit-font-smoothing:antialiased; letter-spacing:-0.011em;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(233,180,76,.28); color:#fff;}
+
+  .font-display{font-family:'Fraunces',serif;}
+  .font-mono{font-family:'Space Grotesk',sans-serif;}
+
+  /* fine grain overlay */
+  .grain{
+    position:fixed; inset:0; z-index:60; pointer-events:none;
+    opacity:.04; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow{
+    font-family:'Space Grotesk',sans-serif; font-weight:500;
+    font-size:.72rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--gold);
+  }
+  .rule{height:1px;background:var(--line);}
+
+  /* wordmark */
+  .wm{font-family:'Fraunces',serif; font-weight:500; letter-spacing:-0.02em;}
+  .wm .ai{color:var(--gold);}
+
+  /* buttons */
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem;
+    font-family:'Space Grotesk',sans-serif; font-weight:500;
+    font-size:.94rem; letter-spacing:-0.01em; border-radius:999px;
+    padding:.8rem 1.5rem; transition:transform .3s cubic-bezier(.16,1,.3,1),
+      background-color .3s ease, box-shadow .3s ease, border-color .3s ease, color .3s ease;
+    will-change:transform;
+  }
+  .btn:active{transform:translateY(1px) scale(.99);}
+  .btn:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+  .btn-gold{
+    background:var(--gold); color:#1a1206;
+    box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 10px 30px -10px rgba(233,180,76,.5);
+  }
+  .btn-gold:hover{transform:translateY(-2px); box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 18px 44px -12px rgba(233,180,76,.6);}
+  .btn-ghost{
+    background:transparent; color:var(--ivory);
+    border:1px solid var(--line-strong);
+  }
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold); transform:translateY(-2px);}
+
+  .navlink{
+    font-family:'Space Grotesk',sans-serif; font-size:.9rem; color:var(--muted);
+    transition:color .25s ease; position:relative;
+  }
+  .navlink:hover,.navlink:focus-visible{color:var(--ivory); outline:none;}
+  .navlink::after{
+    content:''; position:absolute; left:0; bottom:-4px; height:1px; width:0;
+    background:var(--gold); transition:width .3s cubic-bezier(.16,1,.3,1);
+  }
+  .navlink:hover::after,.navlink:focus-visible::after{width:100%;}
+
+  /* hero atmosphere */
+  .hero-bg{
+    background:
+      radial-gradient(46% 42% at 80% 34%, rgba(233,180,76,.16), transparent 68%),
+      radial-gradient(40% 46% at 84% 62%, rgba(232,115,74,.10), transparent 70%),
+      radial-gradient(50% 50% at 6% 4%, rgba(120,140,255,.05), transparent 72%);
+  }
+  /* WebGL wave-distortion shader layer (behind hero content) */
+  .hero-canvas{position:absolute; inset:0; width:100%; height:100%; z-index:0; display:block;}
+  .hero-veil{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      radial-gradient(64% 62% at 20% 42%, rgba(11,14,20,.74), transparent 70%),
+      linear-gradient(180deg, rgba(11,14,20,.40) 0%, transparent 26%, rgba(11,14,20,.62) 100%);
+  }
+
+  /* signature alignment dial */
+  .sig{width:100%; max-width:440px; aspect-ratio:1; margin-inline:auto; overflow:visible;}
+  .sig-arc1,.sig-arc2,.sig-pointer{transform-box:view-box; transform-origin:200px 200px;}
+  @keyframes sig-lock{ from{transform:rotate(-126deg); opacity:.2;} 60%{opacity:1;} to{transform:rotate(0deg); opacity:1;} }
+  @keyframes sig-spin{ to{transform:rotate(360deg);} }
+  @keyframes sig-pulse{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+  @keyframes sig-halo{ 0%,100%{opacity:.35;} 50%{opacity:.85;} }
+  .sig-pointer{animation:sig-lock 1.9s cubic-bezier(.16,1,.3,1) both;}
+  .sig-arc1{animation:sig-spin 26s linear infinite;}
+  .sig-arc2{animation:sig-spin 38s linear infinite reverse;}
+  .sig-node{animation:sig-pulse 3.2s ease-in-out infinite 1.7s;}
+  .sig-halo{animation:sig-halo 3.2s ease-in-out infinite 1.7s;}
+  .sig-tick{opacity:0; animation:sig-fadein 1.2s ease forwards .3s;}
+  @keyframes sig-fadein{to{opacity:1;}}
+
+  /* cards */
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.024), rgba(255,255,255,0));
+    border:1px solid var(--line); border-radius:18px;
+    transition:transform .4s cubic-bezier(.16,1,.3,1), border-color .4s ease, background-color .4s ease;
+  }
+  .card:hover{transform:translateY(-4px); border-color:var(--line-strong);
+    background:linear-gradient(180deg, rgba(233,180,76,.05), rgba(255,255,255,0));}
+  .tag{
+    font-family:'Space Grotesk',sans-serif; font-size:.72rem; color:var(--muted);
+    border:1px solid var(--line); border-radius:999px; padding:.28rem .6rem;
+    white-space:nowrap;
+  }
+
+  .step-num{
+    font-family:'Space Grotesk',sans-serif; font-weight:500; font-size:2.6rem;
+    line-height:1; color:transparent; -webkit-text-stroke:1px var(--line-strong);
+    transition:-webkit-text-stroke-color .4s ease, color .4s ease;
+  }
+  .step:hover .step-num{color:var(--gold); -webkit-text-stroke-color:transparent;}
+
+  .link-inline{color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(233,180,76,.35); transition:border-color .25s ease;}
+  .link-inline:hover{border-color:var(--gold);}
+
+  /* scroll reveal */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1);}
+  .reveal.in{opacity:1; transform:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .sig-pointer,.sig-arc1,.sig-arc2,.sig-node,.sig-halo,.sig-tick{animation:none !important; opacity:1 !important; transform:none !important;}
+    .reveal{opacity:1 !important; transform:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="grain"></div>
+
+<!-- NAV -->
+<header class="fixed top-0 inset-x-0 z-50">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <nav class="mt-4 flex items-center justify-between rounded-full border border-[var(--line)] bg-[rgba(11,14,20,.62)] backdrop-blur-xl px-4 sm:px-6 py-3">
+      <a href="#top" class="wm text-xl text-ivory">K<span class="ai">[ai]</span>ros</a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#services" class="navlink">Services</a>
+        <a href="#approach" class="navlink">Approach</a>
+        <a href="#principles" class="navlink">Principles</a>
+      </div>
+      <a href="#contact" class="btn btn-gold text-sm !py-2.5 !px-5">Book a call</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="top" class="hero-bg relative pt-36 sm:pt-44 pb-20 sm:pb-28 overflow-hidden">
+  <canvas id="shader" class="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-14 lg:gap-8 items-center">
+      <!-- copy -->
+      <div>
+        <p class="eyebrow mb-6">AI Automation &amp; Consulting</p>
+        <h1 class="font-display font-medium text-[2.6rem] leading-[1.04] sm:text-6xl sm:leading-[1.02] tracking-[-0.03em]">
+          AI systems that handle<br class="hidden sm:block"> the work you
+          <span class="italic" style="color:var(--gold)">shouldn't</span> be doing.
+        </h1>
+        <p class="mt-7 max-w-xl text-lg leading-[1.65] text-[var(--muted)]">
+          K[ai]ros audits your operations, then designs and ships custom automations and agents —
+          so the busywork runs itself and your team gets its hours back.
+        </p>
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a href="#contact" class="btn btn-gold">Book a call</a>
+          <a href="#approach" class="btn btn-ghost">See how it works</a>
+        </div>
+        <p class="mt-8 font-mono text-xs tracking-wide text-[var(--muted)]">
+          Built for founders, ops teams, and lean startups that move fast.
+        </p>
+      </div>
+
+      <!-- signature dial -->
+      <div class="relative order-first lg:order-none">
+        <svg class="sig" viewBox="0 0 400 400" role="img" aria-label="An alignment dial: a pointer locking onto the opportune moment.">
+          <defs>
+            <linearGradient id="ptr" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#E8734A"/>
+              <stop offset="100%" stop-color="#E9B44C"/>
+            </linearGradient>
+            <radialGradient id="core" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#E9B44C"/>
+              <stop offset="100%" stop-color="#E8734A"/>
+            </radialGradient>
+          </defs>
+
+          <!-- outer ring -->
+          <circle cx="200" cy="200" r="150" fill="none" stroke="var(--line-strong)" stroke-width="1"/>
+          <!-- tick gauge -->
+          <circle class="sig-tick" cx="200" cy="200" r="150" fill="none" stroke="rgba(236,234,225,.28)" stroke-width="6" stroke-dasharray="1 11.4"/>
+          <!-- ambient arcs -->
+          <circle class="sig-arc1" cx="200" cy="200" r="118" fill="none" stroke="rgba(236,234,225,.16)" stroke-width="1.5" stroke-dasharray="150 592" stroke-linecap="round"/>
+          <circle class="sig-arc2" cx="200" cy="200" r="88"  fill="none" stroke="rgba(233,180,76,.35)" stroke-width="1.5" stroke-dasharray="70 483" stroke-linecap="round"/>
+          <circle cx="200" cy="200" r="88" fill="none" stroke="var(--line)" stroke-width="1"/>
+
+          <!-- halo behind node -->
+          <circle class="sig-halo" cx="200" cy="50" r="16" fill="var(--gold)" style="filter:blur(11px)"/>
+
+          <!-- pointer (locks to top) -->
+          <g class="sig-pointer">
+            <line x1="200" y1="200" x2="200" y2="58" stroke="url(#ptr)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="200" cy="200" r="4" fill="var(--ivory)"/>
+          </g>
+
+          <!-- aligned node -->
+          <circle class="sig-node" cx="200" cy="50" r="6.5" fill="var(--gold)"/>
+          <!-- center core -->
+          <circle cx="200" cy="200" r="6" fill="url(#core)"/>
+
+          <text x="200" y="352" text-anchor="middle" fill="var(--muted)" font-family="Space Grotesk" font-size="11" letter-spacing="3">THE RIGHT MOMENT</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEFINITION STRIP -->
+<section class="border-y border-[var(--line)] bg-[var(--ink2)]">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+    <span class="wm text-lg" style="color:var(--gold)">kairos</span>
+    <span class="font-mono text-sm text-[var(--muted)]">/ˈkaɪ·rɒs/ · noun</span>
+    <span class="hidden sm:block h-4 w-px bg-[var(--line-strong)]"></span>
+    <p class="text-[var(--ivory)]/85">
+      the right, opportune moment to act — not the clock, the moment.
+      <span class="text-[var(--muted)]">We build the systems that catch it.</span>
+    </p>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="reveal max-w-2xl">
+      <p class="eyebrow mb-4">What we build</p>
+      <h2 class="font-display font-medium text-3xl sm:text-[2.7rem] leading-[1.08] tracking-[-0.025em]">
+        Three ways we take work off your plate.
+      </h2>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-3 gap-5">
+      <!-- card 1 -->
+      <article class="card reveal p-7 flex flex-col">
+        <div class="font-mono text-sm text-[var(--gold)] mb-6">01</div>
+        <h3 class="font-display text-2xl mb-3">AI Automations</h3>
+        <p class="text-[var(--muted)] leading-relaxed flex-1">
+          Workflows that run your repetitive ops in the background — reporting, follow-ups,
+          data entry, handoffs. Set once, runs on its own.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-6">
+          <span class="tag">Claude Agent SDK</span>
+          <span class="tag">MCP</span>
+          <span class="tag">Runs 24/7</span>
+        </div>
+      </article>
+      <!-- card 2 -->
+      <article class="card reveal p-7 flex flex-col" style="transition-delay:.08s">
+        <div class="font-mono text-sm text-[var(--gold)] mb-6">02</div>
+        <h3 class="font-display text-2xl mb-3">AI Agents</h3>
+        <p class="text-[var(--muted)] leading-relaxed flex-1">
+          Assistants that handle real tasks end to end — reading, deciding, and acting across
+          your tools. Not a chatbot. A teammate that does the work.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-6">
+          <span class="tag">Tool-using</span>
+          <span class="tag">Multi-step</span>
+          <span class="tag">Human-in-the-loop</span>
+        </div>
+      </article>
+      <!-- card 3 -->
+      <article class="card reveal p-7 flex flex-col" style="transition-delay:.16s">
+        <div class="font-mono text-sm text-[var(--gold)] mb-6">03</div>
+        <h3 class="font-display text-2xl mb-3">Consulting &amp; Strategy</h3>
+        <p class="text-[var(--muted)] leading-relaxed flex-1">
+          Not sure where AI actually pays off? We audit your ops and hand you a map — what to
+          automate first, what to leave alone, and what it's worth.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-6">
+          <span class="tag">Audit</span>
+          <span class="tag">Roadmap</span>
+          <span class="tag">ROI-first</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach" class="py-24 sm:py-32 border-t border-[var(--line)] bg-[var(--ink2)]">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="reveal max-w-2xl mb-16">
+      <p class="eyebrow mb-4">How we work</p>
+      <h2 class="font-display font-medium text-3xl sm:text-[2.7rem] leading-[1.08] tracking-[-0.025em]">
+        From messy ops to a system you own — in four steps.
+      </h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+      <div class="step reveal">
+        <div class="step-num mb-5">01</div>
+        <div class="rule mb-5"></div>
+        <h3 class="font-display text-xl mb-2">Audit</h3>
+        <p class="text-[var(--muted)] leading-relaxed">We map how your work actually flows and find the hours leaking out of it.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.08s">
+        <div class="step-num mb-5">02</div>
+        <div class="rule mb-5"></div>
+        <h3 class="font-display text-xl mb-2">Design</h3>
+        <p class="text-[var(--muted)] leading-relaxed">We architect the system around your real process. No bloat, no tools you won't use.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.16s">
+        <div class="step-num mb-5">03</div>
+        <div class="rule mb-5"></div>
+        <h3 class="font-display text-xl mb-2">Build</h3>
+        <p class="text-[var(--muted)] leading-relaxed">We ship it and test on sandbox data safely — before it ever touches anything live.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:.24s">
+        <div class="step-num mb-5">04</div>
+        <div class="rule mb-5"></div>
+        <h3 class="font-display text-xl mb-2">Handoff</h3>
+        <p class="text-[var(--muted)] leading-relaxed">You own the system. We document it, train your team, and stay on for support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section id="principles" class="py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-12 lg:gap-16 items-start">
+      <div class="reveal">
+        <p class="eyebrow mb-4">Why K[ai]ros</p>
+        <h2 class="font-display font-medium text-3xl sm:text-[2.7rem] leading-[1.08] tracking-[-0.025em]">
+          Built right, not built fast-and-flimsy.
+        </h2>
+        <p class="mt-6 text-[var(--muted)] leading-relaxed max-w-md">
+          Plenty of shops will duct-tape you a no-code workflow that breaks the first time
+          something changes. That's not what this is.
+        </p>
+      </div>
+
+      <div class="reveal divide-y divide-[var(--line)] border-t border-[var(--line)]">
+        <div class="flex gap-5 py-6">
+          <span class="font-mono text-[var(--gold)] text-sm pt-1">—</span>
+          <div>
+            <h3 class="font-display text-xl mb-1.5">Real engineering, not no-code duct tape</h3>
+            <p class="text-[var(--muted)] leading-relaxed">Systems built on the Claude Agent SDK and MCP — the same stack serious teams ship on.</p>
+          </div>
+        </div>
+        <div class="flex gap-5 py-6">
+          <span class="font-mono text-[var(--gold)] text-sm pt-1">—</span>
+          <div>
+            <h3 class="font-display text-xl mb-1.5">Tested before it touches your data</h3>
+            <p class="text-[var(--muted)] leading-relaxed">Everything runs in a sandbox first. No agent gets pointed at live data on a first try.</p>
+          </div>
+        </div>
+        <div class="flex gap-5 py-6">
+          <span class="font-mono text-[var(--gold)] text-sm pt-1">—</span>
+          <div>
+            <h3 class="font-display text-xl mb-1.5">You own it. No lock-in.</h3>
+            <p class="text-[var(--muted)] leading-relaxed">Full documentation, your accounts, your code. No monthly hostage fee to keep it running.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" class="relative py-28 sm:py-36 border-t border-[var(--line)] overflow-hidden">
+  <div class="hero-bg absolute inset-0 -z-10"></div>
+  <div class="mx-auto max-w-3xl px-5 sm:px-8 text-center reveal">
+    <p class="eyebrow mb-6 !text-[var(--gold)]">The opportune moment</p>
+    <h2 class="font-display font-medium text-4xl sm:text-6xl leading-[1.03] tracking-[-0.03em]">
+      There's a right time to<br>automate. It's usually now.
+    </h2>
+    <p class="mt-7 text-lg text-[var(--muted)] max-w-xl mx-auto leading-relaxed">
+      Book a 30-minute call. We'll find one workflow worth automating —
+      free, no pitch, no obligation.
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center items-center gap-3">
+      <a href="#" class="btn btn-gold text-base !px-7 !py-3.5">Book a call</a>
+      <a href="mailto:hello@kairos.agency" class="btn btn-ghost text-base !px-7 !py-3.5">hello@kairos.agency</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-[var(--line)] py-12">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+    <div>
+      <a href="#top" class="wm text-2xl text-ivory">K<span class="ai">[ai]</span>ros</a>
+      <p class="mt-2 font-mono text-xs text-[var(--muted)] tracking-wide">AI automation &amp; consulting.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-6">
+      <a href="#services" class="navlink">Services</a>
+      <a href="#approach" class="navlink">Approach</a>
+      <a href="#principles" class="navlink">Principles</a>
+      <a href="#contact" class="navlink">Contact</a>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8 mt-8 pt-6 border-t border-[var(--line)] flex flex-col sm:flex-row justify-between gap-2">
+    <p class="font-mono text-xs text-[var(--muted)]">© 2026 K[ai]ros. Built by Kyle.</p>
+    <p class="font-mono text-xs text-[var(--muted)]">Catch the moment.</p>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+<!-- WebGL wave-distortion shader -->
+<script>
+(function () {
+  const canvas = document.getElementById('shader');
+  if (!canvas) return;
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) { canvas.remove(); return; }  // fall back to CSS .hero-bg gradients
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const vert = `
+    attribute vec2 p;
+    void main(){ gl_Position = vec4(p, 0.0, 1.0); }
+  `;
+
+  const frag = `
+    precision highp float;
+    uniform vec2  u_res;
+    uniform float u_time;
+    uniform vec2  u_mouse;
+
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
+    float noise(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(hash(i+vec2(0.0,0.0)), hash(i+vec2(1.0,0.0)), u.x),
+                 mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), u.x), u.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0, a = 0.5;
+      for (int i = 0; i < 5; i++){ v += a*noise(p); p *= 2.0; a *= 0.5; }
+      return v;
+    }
+
+    void main(){
+      vec2 uv = gl_FragCoord.xy / u_res.xy;
+      vec2 p  = uv;
+      p.x    *= u_res.x / u_res.y;
+      float t = u_time * 0.05;
+      vec2  m = (u_mouse - 0.5) * 0.35;
+
+      // domain warp -> liquid wave distortion
+      vec2 q = vec2(fbm(p + vec2(0.0, t) + m), fbm(p + vec2(5.2, -t)));
+      vec2 r = vec2(fbm(p + 3.6*q + vec2(1.7, 9.2) + t*0.6),
+                    fbm(p + 3.6*q + vec2(8.3, 2.8) - t*0.6));
+      float f = fbm(p + 2.8*r);
+
+      // palette: ink -> deep -> coral -> kairos gold
+      vec3 ink   = vec3(0.043, 0.055, 0.078);
+      vec3 deep  = vec3(0.090, 0.082, 0.128);
+      vec3 coral = vec3(0.910, 0.451, 0.290);
+      vec3 gold  = vec3(0.913, 0.705, 0.298);
+
+      vec3 col = mix(ink, deep, clamp(f*1.35, 0.0, 1.0));
+      col = mix(col, coral, clamp(r.x*0.9, 0.0, 1.0) * 0.34);
+      col = mix(col, gold,  clamp(f*f*1.9, 0.0, 1.0) * 0.42);
+
+      // keep the left column dark (headline lives there), let color bloom right
+      float side = smoothstep(0.12, 0.95, uv.x);
+      col = mix(ink, col, 0.30 + 0.70*side);
+
+      float vig = smoothstep(1.25, 0.15, length(uv - 0.5));
+      col *= 0.82 + 0.18*vig;
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function compile(type, src){
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vert);
+  const fs = compile(gl.FRAGMENT_SHADER, frag);
+  if (!vs || !fs) { canvas.remove(); return; }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes   = gl.getUniformLocation(prog, 'u_res');
+  const uTime  = gl.getUniformLocation(prog, 'u_time');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  const mouse = { x: 0.7, y: 0.4, tx: 0.7, ty: 0.4 };
+  canvas.parentElement.addEventListener('pointermove', (e) => {
+    const b = canvas.getBoundingClientRect();
+    mouse.tx = (e.clientX - b.left) / b.width;
+    mouse.ty = 1.0 - (e.clientY - b.top) / b.height;
+  });
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let running = true;
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    if (running && !reduce) requestAnimationFrame(loop);
+  });
+
+  function draw(tSec){
+    mouse.x += (mouse.tx - mouse.x) * 0.05;
+    mouse.y += (mouse.ty - mouse.y) * 0.05;
+    gl.uniform1f(uTime, tSec);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function loop(now){
+    if (!running) return;
+    draw(now * 0.001);
+    requestAnimationFrame(loop);
+  }
+
+  if (reduce) { draw(6.0); }         // single static frame
+  else { requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>

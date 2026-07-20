@@ -1,0 +1,12 @@
+# Local Claude config
+.claude/
+CLAUDE.md
+
+# Dev tooling
+serve.mjs
+screenshot.mjs
+node_modules/
+temporary screenshots/
+
+# OS
+.DS_Store
